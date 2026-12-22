@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart TV Schedule — iamsets Broadcast & Booking</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #162036;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 28px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .dot-live {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 12px var(--red);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.3px; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .clock-box { text-align: right; }
+    #clock { font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+    #dateStr { font-size: 0.85rem; color: var(--muted); text-transform: capitalize; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 28px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--accent);
+      color: #020617;
+      border-color: var(--accent);
+    }
+    .status-bar { font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 14px; }
+    .status-bar a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    main { flex: 1; padding: 24px 28px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .set-name { font-weight: 700; font-size: 1rem; color: #e2e8f0; }
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .pill-ok { background: rgba(34, 197, 94, 0.15); color: #86efac; }
+    .pill-busy { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+    .time { font-size: 0.95rem; font-weight: 600; color: var(--accent); }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="dot-live"></div>
+      <h1>iamsets Broadcast &amp; Booking</h1>
+      <span class="badge">ON-AIR SCHEDULE</span>
+    </div>
+    <div class="clock-box">
+      <div id="clock">--:--:--</div>
+      <div id="dateStr">Cargando fecha...</div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="tab-btn active" data-view="dia">Día</button>
+      <button class="tab-btn" data-view="semana">Semana</button>
+      <button class="tab-btn" data-view="mes">Mes</button>
+    </div>
+    <div class="status-bar">
+      <span id="connStatus">Conectando a /api/reservas...</span>
+      <a href="/">← Nueva Reserva</a>
+    </div>
+  </div>
+
+  <main>
+    <div id="schedule" class="grid"></div>
+  </main>
+
+  <script>
+    let allReservas = [];
+    let currentView = "dia";
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleTimeString("es-VE", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+      document.getElementById("dateStr").textContent = now.toLocaleDateString("es-VE", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+    }
+
+    function parseDate(value) {
+      if (!value) return null;
+      const d = new Date(value);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function filterByView(items, view) {
+      const now = new Date();
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const endToday = new Date(startToday);
+      endToday.setDate(endToday.getDate() + 1);
+
+      const endWeek = new Date(startToday);
+      endWeek.setDate(endWeek.getDate() + 7);
+
+      const endMonth = new Date(startToday);
+      endMonth.setMonth(endMonth.getMonth() + 1);
+
+      return items.filter((r) => {
+        const d = parseDate(r.inicio || r.start || r.fecha);
+        if (!d) return view === "mes";
+        if (view === "dia") return d >= startToday && d < endToday;
+        if (view === "semana") return d >= startToday && d < endWeek;
+        return d >= startToday && d < endMonth;
+      });
+    }
+
+    function renderSchedule() {
+      const container = document.getElementById("schedule");
+      const filtered = filterByView(allReservas, currentView);
+
+      if (!filtered.length) {
+        container.className = "";
+        container.innerHTML = `<div class="empty">No hay reservas programadas para esta vista (${currentView}).</div>`;
+        return;
+      }
+
+      container.className = "grid";
+      container.innerHTML = filtered
+        .map((r) => {
+          const set = r.set || r.espacio || "Set IAMSETVE";
+          const nombre = r.nombre || r.name || "Reserva confirmada";
+          const inicio = r.inicio || r.start || "";
+          const fin = r.fin || r.end || "";
+          const estado = (r.estado || r.status || "Confirmada").toUpperCase();
+          const pillClass = estado.includes("DISP") ? "pill-ok" : "pill-busy";
+          return `
+            <article class="card">
+              <div class="card-top">
+                <span class="set-name">${set}</span>
+                <span class="pill ${pillClass}">${estado}</span>
+              </div>
+              <div class="time">${inicio}${fin ? " – " + fin : ""}</div>
+              <div class="meta">${nombre}</div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    async function loadReservas() {
+      const statusEl = document.getElementById("connStatus");
+      try {
+        const res = await fetch("/api/reservas", { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Respuesta no válida de /api/reservas");
+        }
+        allReservas = Array.isArray(data.reservas) ? data.reservas : [];
+        statusEl.textContent = `Actualizado (${data.source || "api"}): ${new Date().toLocaleTimeString("es-VE")}`;
+      } catch (err) {
+        statusEl.textContent = "Sin conexión a /api/reservas (" + err.message + ")";
+      }
+      renderSchedule();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentView = btn.dataset.view;
+        renderSchedule();
+      });
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    loadReservas();
+    setInterval(loadReservas, 60000);
+  </script>
+</body>
+</html>
