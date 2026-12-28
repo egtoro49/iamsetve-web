@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iamsets Broadcast &amp; Booking — IAMSETVE</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 28px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; }
+    .nav-links { display: flex; gap: 16px; align-items: center; }
+    .nav-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+    main { max-width: 760px; margin: 40px auto; padding: 0 20px 60px; }
+    .hero { text-align: center; margin-bottom: 32px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 14px;
+    }
+    .hero h1 { font-size: 1.9rem; margin-bottom: 10px; }
+    .hero p { color: var(--muted); font-size: 1rem; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+    }
+    .card h2 { font-size: 1.3rem; margin-bottom: 6px; }
+    .card .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    label { font-size: 0.85rem; font-weight: 600; color: #cbd5e1; }
+    input, select {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 0.95rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    button[type="submit"] {
+      width: 100%;
+      background: var(--accent);
+      color: #020617;
+      border: none;
+      border-radius: 9px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
+    #status {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    #status.ok { display: block; background: rgba(34, 197, 94, 0.14); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    #status.err { display: block; background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">iamsets Broadcast &amp; Booking</a>
+    <nav class="nav-links">
+      <a href="/tv">Abrir Pantalla Smart TV</a>
+      <a href="#reservar">Reservar un Set</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="badge">iamsets • Broadcast Engine v2.4 Live</span>
+      <h1>Pantalla Smart TV en Tiempo Real &amp; Agente IA de Reservaciones</h1>
+      <p>Plataforma de estudio integral para productores de podcast, cabinas de streaming y sets virtuales con monitoreo ON-AIR y gestión de reservas automatizada 24/7.</p>
+    </section>
+
+    <section id="reservar" class="card">
+      <h2>Nueva Reserva Automatizada</h2>
+      <p class="sub">El agente IA valida disponibilidad, registra tu sesión y te envía la confirmación con tu PIN de acceso.</p>
+      <form id="reservaForm">
+        <div class="field">
+          <label for="set">Espacio / Set</label>
+          <select id="set" name="set" required>
+            <option value="Cabina Acústica Master Pro">Cabina Acústica Master Pro</option>
+            <option value="Broadcast Lounge Principal">Broadcast Lounge Principal</option>
+            <option value="Set Podcast">Set Podcast</option>
+            <option value="Estudio Podcast">Estudio Podcast</option>
+            <option value="Sala VIP">Sala VIP</option>
+          </select>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="nombre">Nombre completo</label>
+            <input id="nombre" name="nombre" type="text" required placeholder="Tu nombre completo" />
+          </div>
+          <div class="field">
+            <label for="telefono">WhatsApp / Teléfono</label>
+            <input id="telefono" name="telefono" type="tel" required placeholder="+1 786 000 0000" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Correo electrónico</label>
+          <input id="email" name="email" type="email" required placeholder="correo@ejemplo.com" />
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="inicio">Inicio de sesión</label>
+            <input id="inicio" name="inicio" type="datetime-local" required />
+          </div>
+          <div class="field">
+            <label for="fin">Fin de sesión</label>
+            <input id="fin" name="fin" type="datetime-local" required />
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn">Confirmar Reserva con el Agente IA</button>
+        <div id="status"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("reservaForm");
+    const statusEl = document.getElementById("status");
+    const btn = document.getElementById("submitBtn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      btn.textContent = "Enviando al Agente IA...";
+      statusEl.className = "";
+      statusEl.style.display = "none";
+
+      const payload = {
+        set: form.set.value,
+        nombre: form.nombre.value.trim(),
+        telefono: form.telefono.value.trim(),
+        email: form.email.value.trim(),
+        inicio: form.inicio.value,
+        fin: form.fin.value,
+      };
+
+      try {
+        const res = await fetch("/api/reserva", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `Error HTTP ${res.status}`);
+        }
+        statusEl.className = "ok";
+        statusEl.textContent = data.mensaje || "¡Reserva enviada! Revisa tu correo para ver la confirmación y tu PIN.";
+        form.reset();
+      } catch (err) {
+        statusEl.className = "err";
+        statusEl.textContent = "No se pudo procesar la reserva: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirmar Reserva con el Agente IA";
+      }
+    });
+  </script>
+</body>
+</html>
