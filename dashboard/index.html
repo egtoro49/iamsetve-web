@@ -156,6 +156,37 @@
         <div id="status"></div>
       </form>
     </section>
+<section id="adminEspacios" class="card" style="display:none; margin-top:24px;">
+      <h2>Panel Admin · Gestión de Espacios</h2>
+      <p class="sub">Agrega, modifica o desactiva espacios en Google Sheets. Solo visible para rol Administrador.</p>
+      <form id="adminEspacioForm">
+        <div class="grid">
+          <div class="field">
+            <label for="admCodigo">Código (sin espacios ni tildes)</label>
+            <input id="admCodigo" type="text" required placeholder="ej. set-podcast-2" />
+          </div>
+          <div class="field">
+            <label for="admNombre">Nombre visible</label>
+            <input id="admNombre" type="text" required placeholder="ej. Set Podcast 2" />
+          </div>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="admCategoria">Categoría</label>
+            <input id="admCategoria" type="text" value="podcast" required />
+          </div>
+          <div class="field">
+            <label for="admActivo">Estado</label>
+            <select id="admActivo">
+              <option value="SI">SI (Activo)</option>
+              <option value="NO">NO (Inactivo)</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit">Guardar / Actualizar Espacio</button>
+        <div id="admStatus" style="margin-top:12px; font-size:0.9rem;"></div>
+      </form>
+    </section>
   </main>
 
   <script>
