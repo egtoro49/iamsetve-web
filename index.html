@@ -1,4 +1,4 @@
-<!doctype html>
+f<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -646,7 +646,7 @@ Acceso al lounge ejecutivo, cafetería y áreas de networking.
             <div class="form-group">
               <label for="oType" data-i18n="lbl_type">TIPO DE ESPACIO DE INTERÉS</label>
               <select id="oType" name="Tipo de espacio" required>
-                <option value="cabina acustica master pro">Cabina Acústica Master Pro (Podcast)</option><option value="set 1">Set 1 (Podcast)</option><option value="Oficinas VIP (4 Oficinas Disponibles)">Oficinas VIP (4 Oficinas Disponibles)</option>
+                <option value="Oficinas VIP (4 Oficinas Disponibles)">Oficinas VIP (4 Oficinas Disponibles)</option>
                 <option value="Oficinas Ejecutivas Privadas">Oficinas Ejecutivas Privadas</option>
                 <option value="Coworking Ejecutivo">Coworking Ejecutivo</option>
               </select>
@@ -831,5 +831,5 @@ Acceso al lounge ejecutivo, cafetería y áreas de networking.
         }
       });
     </script>
-  <script>document.getElementById("officeForm").addEventListener("submit", async (e) => { e.preventDefault(); const payload = { cliente: document.getElementById("oName").value.trim(), empresa: document.getElementById("oCompany").value.trim(), email: document.getElementById("oEmail").value.trim(), telefono: document.getElementById("oPhone").value.trim(), espacio: document.getElementById("oType").value.trim(), notas: document.getElementById("oReq").value.trim(), inicio: new Date(Date.now() + 86400000).toISOString(), fin: new Date(Date.now() + 90000000).toISOString() }; try { const res = await fetch("https://iamsetve.app.n8n.cloud/webhook/10ef022f-c459-4725-b926-dce173ac8613", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); if (res.ok) { alert("Solicitud enviada. Revisa tu correo de confirmación."); e.target.reset(); } else { alert("No se pudo validar la reserva. Verifica los datos ingresados."); } } catch (err) { alert("Error de conexión con el sistema de reservas."); } });</script></body>
+  </body>
 </html>
