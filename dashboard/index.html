@@ -285,6 +285,40 @@
       status.textContent = "No se pudo guardar: " + err.message;
     }
   });
+ const admDelBtn = document.getElementById("admDeleteBtn");
+  if (admDelBtn) {
+    admDelBtn.addEventListener("click", async () => {
+      const codigo = document.getElementById("admCodigo").value.trim();
+      const status = document.getElementById("admStatus");
+      if (!codigo) {
+        status.textContent = "Escribe el código del espacio que deseas eliminar.";
+        return;
+      }
+      if (!confirm(`¿Seguro que deseas eliminar "${codigo}" de Google Sheets?`)) return;
+
+      status.textContent = "Eliminando de Google Sheets...";
+      try {
+        const res = await fetch("https://iamsetve.app.n8n.cloud/webhook/admin-guardar-espacio", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            rol: sessionStorage.getItem("iamsetve_role") || "",
+            accion: "eliminar",
+            codigo,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.error || `Error HTTP ${res.status}`);
+        }
+        status.textContent = `Espacio "${codigo}" eliminado correctamente.`;
+        admForm.reset();
+        setTimeout(() => location.reload(), 800);
+      } catch (err) {
+        status.textContent = "No se pudo eliminar: " + err.message;
+      }
+    });
+  } 
 })();
 </script>
   <div id="authGate">   <div class="auth-card">     <h2>Acceso Dashboard Podcast</h2>     <p>Ingresa tu PIN de acceso (Miembro o Administrador) para continuar.</p>     <input type="password" id="authPin" placeholder="Ingresa tu PIN o clave de acceso" />     <button type="button" id="authBtn">Entrar</button>     <div id="authError">PIN inválido o membresía inactiva.</div>   </div> </div> <script> (function () {   const gate = document.getElementById("authGate");   if (sessionStorage.getItem("iamsetve_role")) {     gate.style.display = "none";   }   document.getElementById("authBtn").addEventListener("click", async () => {     const pin = document.getElementById("authPin").value.trim();     const err = document.getElementById("authError");     const btn = document.getElementById("authBtn");     err.style.display = "none";     btn.disabled = true;     btn.textContent = "Validando...";     try {       const res = await fetch("/api/auth", {         method: "POST",         headers: { "Content-Type": "application/json" },         body: JSON.stringify({ pin }),       });       const data = await res.json().catch(() => ({}));       if (res.ok && data.ok) {         sessionStorage.setItem("iamsetve_role", data.rol);         sessionStorage.setItem("iamsetve_nombre", data.nombre || "");         gate.style.display = "none";       } else {         err.textContent = data.error || "PIN inválido o membresía inactiva.";         err.style.display = "block";       }     } catch (e) {       err.textContent = "Error de conexión al validar el acceso.";       err.style.display = "block";     } finally {       btn.disabled = false;       btn.textContent = "Entrar";     }   }); })(); </script> </body>
