@@ -242,17 +242,43 @@
     });
   </script>
 <script>
-(async function cargarEspacios() {
+((async function cargarEspacios() {
   const select = document.getElementById("set");
+  const admSelector = document.getElementById("admSelector");
   if (!select) return;
   try {
     const res = await fetch("https://iamsetve.app.n8n.cloud/webhook/espacios-activos");
     if (!res.ok) return;
     const data = await res.json();
     if (!Array.isArray(data) || data.length === 0) return;
+
     select.innerHTML = data
       .map((e) => `<option value="${e.codigo}">${e.nombre}</option>`)
       .join("");
+
+    if (admSelector) {
+      admSelector.innerHTML =
+        `<option value="">+ Crear nuevo espacio</option>` +
+        data
+          .map((e) => `<option value="${e.codigo}">${e.codigo} — ${e.nombre}</option>`)
+          .join("");
+
+      admSelector.addEventListener("change", () => {
+        const codigo = admSelector.value;
+        const item = data.find((e) => e.codigo === codigo);
+        if (!item) {
+          document.getElementById("admCodigo").value = "";
+          document.getElementById("admNombre").value = "";
+          document.getElementById("admCategoria").value = "podcast";
+          document.getElementById("admActivo").value = "SI";
+          return;
+        }
+        document.getElementById("admCodigo").value = item.codigo || "";
+        document.getElementById("admNombre").value = item.nombre || "";
+        document.getElementById("admCategoria").value = item.categoria || "podcast";
+        document.getElementById("admActivo").value = item.activo || "SI";
+      });
+    }
   } catch (err) {
     console.warn("Usando opciones locales de espacios:", err);
   }
