@@ -160,6 +160,12 @@
       <h2>Panel Admin · Gestión de Espacios</h2>
       <p class="sub">Agrega, modifica o desactiva espacios en Google Sheets. Solo visible para rol Administrador.</p>
       <form id="adminEspacioForm">
+      <div class="field">
+       <label for="admSelector">Seleccionar espacio existente (para editar o eliminar)</label>
+       <select id="admSelector">
+         <option value="">+ Crear nuevo espacio</option>
+       </select>
+     </div>
         <div class="grid">
           <div class="field">
             <label for="admCodigo">Código (sin espacios ni tildes)</label>
